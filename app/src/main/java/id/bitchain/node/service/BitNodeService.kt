@@ -68,17 +68,25 @@ class BitNodeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "ACTION_MINE_STEP") {
             val nextHeight = localHeight + 1
-            val reward = BitCoreNative.blockRewardUnits(nextHeight, localHeight * BitCoreNative.INITIAL_REWARD_UNITS)
+            val reward = BitCoreNative.blockRewardUnits(
+                nextHeight,
+                localHeight * BitCoreNative.INITIAL_REWARD_UNITS
+            )
             val hash = BitCoreNative.dsha256Hex("$localHeadHash|$nextHeight|$peerId".toByteArray())
             localHeight = nextHeight
             localHeadHash = hash
             val payload = JSONObject().apply {
                 put("type", "BLOCKS")
-                put("blocks", org.json.JSONArray().put(JSONObject().apply {
-                    put("index", localHeight)
-                    put("hash", localHeadHash)
-                    put("rewardUnits", reward.toString())
-                }))
+                put(
+                    "blocks",
+                    org.json.JSONArray().put(
+                        JSONObject().apply {
+                            put("index", localHeight)
+                            put("hash", localHeadHash)
+                            put("rewardUnits", reward.toString())
+                        }
+                    )
+                )
             }
             syncManager?.broadcastJson(payload)
         }
@@ -90,7 +98,6 @@ class BitNodeService : Service() {
         super.onDestroy()
     }
 
-    override fun bind(intent: Intent?): IBinder? = null
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun createChannel() {
