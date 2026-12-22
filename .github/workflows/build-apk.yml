@@ -17,7 +17,7 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Generate Gradle Wrapper & Assemble Debug APK
         run: |
-          gradle wrapper --gradle-version 8.7
+          gradle wrapper --gradle-version 8.9
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
